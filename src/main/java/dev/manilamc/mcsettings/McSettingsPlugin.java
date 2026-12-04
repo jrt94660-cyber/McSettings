@@ -75,7 +75,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
 
     public void openSettings(Player player) {
         if (getConfig().getBoolean("native-dialog.enabled", true)
-                && !isBedrockPlayer(player) && showNativeDialog(player)) {
+                && (!isBedrockPlayer(player) || !getConfig().getBoolean("native-dialog.bedrock-fallback", true))
+                && showNativeDialog(player)) {
             return;
         }
         openChestSettings(player);

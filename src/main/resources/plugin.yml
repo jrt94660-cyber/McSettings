@@ -1,0 +1,15 @@
+name: McSettings
+version: 1.0.0
+main: dev.manilamc.mcsettings.McSettingsPlugin
+api-version: '1.21'
+author: jrt94660-cyber
+description: Configurable chest-GUI player settings
+commands:
+  settings:
+    description: Opens the player settings menu
+    usage: /settings
+    aliases: [setting, prefs, preference]
+permissions:
+  mcsettings.use:
+    description: Allows a player to open and use the settings menu
+    default: true

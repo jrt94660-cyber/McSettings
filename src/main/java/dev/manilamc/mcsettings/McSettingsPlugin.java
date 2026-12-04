@@ -74,6 +74,50 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
     }
 
     public void openSettings(Player player) {
+        if (getConfig().getBoolean("native-dialog.enabled", true)
+                && !isBedrockPlayer(player) && showNativeDialog(player)) {
+            return;
+        }
+        openChestSettings(player);
+    }
+
+    private boolean showNativeDialog(Player player) {
+        try {
+            Class<?> dialogClass = Class.forName("dev.manilamc.mcsettings.NativeSettingsDialog");
+            dialogClass.getMethod("open", McSettingsPlugin.class, Player.class).invoke(null, this, player);
+            return true;
+        } catch (ClassNotFoundException | NoClassDefFoundError exception) {
+            return false;
+        } catch (ReflectiveOperationException exception) {
+            getLogger().warning("Could not open native settings dialog: " + exception.getMessage());
+            return false;
+        }
+    }
+
+    private boolean isBedrockPlayer(Player player) {
+        // Floodgate is optional; reflection avoids a hard dependency.
+        if (Bukkit.getPluginManager().isPluginEnabled("floodgate")) {
+            try {
+                Class<?> api = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+                Object instance = api.getMethod("getInstance").invoke(null);
+                Object result = api.getMethod("isFloodgatePlayer", UUID.class)
+                        .invoke(instance, player.getUniqueId());
+                if (Boolean.TRUE.equals(result)) {
+                    return true;
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Fall back to the client brand check below.
+            }
+        }
+        try {
+            String brand = player.getClientBrandName();
+            return brand != null && brand.toLowerCase().contains("geyser");
+        } catch (NoSuchMethodError ignored) {
+            return false;
+        }
+    }
+
+    private void openChestSettings(Player player) {
         int rows = Math.max(1, Math.min(6, getConfig().getInt("gui.rows", 3)));
         String title = color(getConfig().getString("gui.title", "&8Player Settings"));
         SettingsHolder holder = new SettingsHolder();
@@ -244,6 +288,29 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
 
     private boolean getSetting(UUID uuid, String key, boolean defaultValue) {
         return getPlayerData(uuid).getBoolean("settings." + key, defaultValue);
+    }
+
+    public void applyDialogSettings(Player player, Map<String, Boolean> values) {
+        for (Map.Entry<String, Boolean> entry : values.entrySet()) {
+            String key = entry.getKey();
+            boolean value = entry.getValue();
+            boolean previous = getSetting(player.getUniqueId(), key, false);
+            setSetting(player.getUniqueId(), key, value);
+            if (key.equalsIgnoreCase("player_visibility")) {
+                applyVisibility(player);
+            } else if (key.equalsIgnoreCase("nightvision")) {
+                applyNightVision(player);
+            }
+            if (previous != value) {
+                ConfigurationSection section = getConfig().getConfigurationSection("settings." + key);
+                String displayName = section == null ? key : ChatColor.stripColor(color(section.getString("name", key)));
+                String status = value ? "&aEnabled" : "&cDisabled";
+                player.sendMessage(color(getConfig().getString("messages.setting-updated",
+                        "&a{setting} &7is now {status}&7.")
+                        .replace("{setting}", displayName)
+                        .replace("{status}", status)));
+            }
+        }
     }
 
     private void setSetting(UUID uuid, String key, boolean value) {

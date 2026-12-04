@@ -117,6 +117,10 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         }
     }
 
+    public void openChestFallback(Player player) {
+        openChestSettings(player);
+    }
+
     private void openChestSettings(Player player) {
         int rows = Math.max(1, Math.min(6, getConfig().getInt("gui.rows", 3)));
         String title = color(getConfig().getString("gui.title", "&8Player Settings"));

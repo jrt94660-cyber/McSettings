@@ -7,52 +7,23 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.event.ClickCallback;
-import org.bukkit.ChatColor;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import net.kyori.adventure.text.event.ClickCallback;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class NativeSettingsDialog {
     private NativeSettingsDialog() {
     }
 
     public static void open(McSettingsPlugin plugin, Player player) {
-        ConfigurationSection settings = plugin.getConfig().getConfigurationSection("settings");
-        if (settings == null) {
-            plugin.openChestFallback(player);
-            return;
-        }
-
-        List<ActionButton> buttons = new ArrayList<>();
-        for (String key : settings.getKeys(false)) {
-            ConfigurationSection section = settings.getConfigurationSection(key);
-            if (section == null || !section.getBoolean("enabled", true)) {
-                continue;
-            }
-
-            boolean enabled = plugin.isSettingEnabled(player, key);
-            String configuredName = ChatColor.translateAlternateColorCodes('&',
-                    section.getString("name", key));
-            String name = ChatColor.stripColor(configuredName);
-            Component label = Component.text(name + ": " + (enabled ? "ON" : "OFF"),
-                    enabled ? NamedTextColor.GREEN : NamedTextColor.RED);
-
-            buttons.add(ActionButton.builder(label)
-                    .width(250)
-                    .action(DialogAction.customClick((view, audience) -> {
-                        if (!(audience instanceof Player target) || !target.isOnline()) {
-                            return;
-                        }
-                        plugin.applyDialogSettings(target, Map.of(key, !enabled));
-                        plugin.openSettings(target);
-                    }, ClickCallback.Options.builder().uses(1).build()))
-                    .build());
-        }
+        List<ActionButton> buttons = List.of(
+                commandButton(plugin, "Private Messages", "msgtoggle"),
+                commandButton(plugin, "Public Chat", "chattoggle"),
+                commandButton(plugin, "Notifications", "cf toggle"),
+                commandButton(plugin, "Night Vision", "nv")
+        );
 
         ActionButton closeButton = ActionButton.builder(Component.text("Close"))
                 .width(250)
@@ -61,7 +32,7 @@ public final class NativeSettingsDialog {
         Dialog dialog = Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(Component.text("Settings"))
                         .body(List.of(DialogBody.plainMessage(
-                                Component.text("Select a setting to switch it ON or OFF. Changes apply immediately.")
+                                Component.text("Select a button to run its command.")
                         )))
                         .canCloseWithEscape(true)
                         .build())
@@ -69,5 +40,16 @@ public final class NativeSettingsDialog {
         );
 
         player.showDialog(dialog);
+    }
+
+    private static ActionButton commandButton(McSettingsPlugin plugin, String label, String command) {
+        return ActionButton.builder(Component.text(label))
+                .width(250)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player target && target.isOnline()) {
+                        plugin.executeSettingCommand(target, command);
+                    }
+                }, ClickCallback.Options.builder().uses(1).build()))
+                .build();
     }
 }

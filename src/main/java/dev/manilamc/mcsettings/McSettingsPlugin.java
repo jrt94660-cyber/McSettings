@@ -12,6 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -45,6 +46,7 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         Bukkit.getPluginManager().registerEvents(this, this);
         for (Player player : Bukkit.getOnlinePlayers()) {
             applyVisibility(player);
+            applyNightVision(player);
         }
         getLogger().info("McSettings enabled.");
     }
@@ -183,6 +185,12 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         if (event.getView().getTopInventory().getHolder() instanceof SettingsHolder) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        // Flush this player's preferences immediately when they leave.
+        savePlayerData(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

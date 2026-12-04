@@ -299,7 +299,9 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         for (Map.Entry<String, Boolean> entry : values.entrySet()) {
             String key = entry.getKey();
             boolean value = entry.getValue();
-            boolean previous = getSetting(player.getUniqueId(), key, false);
+            ConfigurationSection section = getConfig().getConfigurationSection("settings." + key);
+            boolean defaultValue = section == null || section.getBoolean("enabled", true);
+            boolean previous = getSetting(player.getUniqueId(), key, defaultValue);
             setSetting(player.getUniqueId(), key, value);
             if (key.equalsIgnoreCase("player_visibility")) {
                 applyVisibility(player);
@@ -307,7 +309,6 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
                 applyNightVision(player);
             }
             if (previous != value) {
-                ConfigurationSection section = getConfig().getConfigurationSection("settings." + key);
                 String displayName = section == null ? key : ChatColor.stripColor(color(section.getString("name", key)));
                 String status = value ? "&aEnabled" : "&cDisabled";
                 player.sendMessage(color(getConfig().getString("messages.setting-updated",

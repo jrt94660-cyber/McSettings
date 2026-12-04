@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>McSettings</name>
-    <description>Configurable chest-GUI player settings plugin</description>
+    <description>Java native dialog and Bedrock chest-GUI player settings plugin</description>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.4-R0.1-SNAPSHOT</version>
+            <version>1.21.8-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

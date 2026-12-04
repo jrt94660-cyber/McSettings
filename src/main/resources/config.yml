@@ -1,6 +1,6 @@
-# McSettings - Chest GUI configuration
+# McSettings - DonutSMP-style chest GUI
 gui:
-  title: "&8Player Settings"
+  title: "&8Settings"
   rows: 3
   filler:
     enabled: true
@@ -12,8 +12,9 @@ messages:
   player-only: "&cOnly players can use this command."
   setting-updated: "&a{setting} &7is now {status}&7."
 
-# Each setting is independently configurable.
-# The slot is the inventory slot (0-8 = first row).
+# TPA and TPahere control whether incoming requests of that type are allowed.
+# TPAuto controls automatic acceptance of incoming TPA requests.
+# Night Vision applies/removes the potion effect directly.
 settings:
   player_visibility:
     enabled: true
@@ -37,20 +38,45 @@ settings:
       - "&7Status: {status}"
       - "&eClick to toggle"
 
-  chat:
+  tpa:
     enabled: true
     slot: 12
-    material: PAPER
-    name: "&eChat"
+    material: ENDER_PEARL
+    name: "&aTPA Requests"
     lore:
-      - "&7Enable or disable chat features."
+      - "&7Allow players to send you"
+      - "&7teleport-to-player requests."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  tpahere:
+    enabled: true
+    slot: 13
+    material: CHORUS_FRUIT
+    name: "&bTPAHere Requests"
+    lore:
+      - "&7Allow players to send you"
+      - "&7teleport-here requests."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  tpauto:
+    enabled: false
+    slot: 14
+    material: ENDER_EYE
+    name: "&6TPA Auto-Accept"
+    lore:
+      - "&7Automatically accept incoming"
+      - "&7TPA requests when supported."
       - ""
       - "&7Status: {status}"
       - "&eClick to toggle"
 
   sounds:
     enabled: true
-    slot: 13
+    slot: 15
     material: NOTE_BLOCK
     name: "&dSounds"
     lore:
@@ -61,7 +87,7 @@ settings:
 
   particles:
     enabled: true
-    slot: 14
+    slot: 16
     material: FIREWORK_STAR
     name: "&cParticles"
     lore:
@@ -70,24 +96,13 @@ settings:
       - "&7Status: {status}"
       - "&eClick to toggle"
 
-  scoreboard:
-    enabled: true
-    slot: 15
-    material: PAINTING
-    name: "&6Scoreboard"
+  nightvision:
+    enabled: false
+    slot: 22
+    material: FERMENTED_SPIDER_EYE
+    name: "&eNight Vision"
     lore:
-      - "&7Show or hide supported scoreboards."
-      - ""
-      - "&7Status: {status}"
-      - "&eClick to toggle"
-
-  actionbar:
-    enabled: true
-    slot: 16
-    material: NAME_TAG
-    name: "&bAction Bar"
-    lore:
-      - "&7Allow optional action-bar messages."
+      - "&7Toggle permanent night vision."
       - ""
       - "&7Status: {status}"
       - "&eClick to toggle"

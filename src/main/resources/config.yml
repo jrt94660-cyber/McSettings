@@ -1,0 +1,93 @@
+# McSettings - Chest GUI configuration
+gui:
+  title: "&8Player Settings"
+  rows: 3
+  filler:
+    enabled: true
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+messages:
+  no-permission: "&cYou don't have permission to use this."
+  player-only: "&cOnly players can use this command."
+  setting-updated: "&a{setting} &7is now {status}&7."
+
+# Each setting is independently configurable.
+# The slot is the inventory slot (0-8 = first row).
+settings:
+  player_visibility:
+    enabled: true
+    slot: 10
+    material: LIME_DYE
+    name: "&aPlayer Visibility"
+    lore:
+      - "&7Show or hide other players."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  private_messages:
+    enabled: true
+    slot: 11
+    material: BOOK
+    name: "&bPrivate Messages"
+    lore:
+      - "&7Allow private messages."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  chat:
+    enabled: true
+    slot: 12
+    material: PAPER
+    name: "&eChat"
+    lore:
+      - "&7Enable or disable chat features."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  sounds:
+    enabled: true
+    slot: 13
+    material: NOTE_BLOCK
+    name: "&dSounds"
+    lore:
+      - "&7Allow optional plugin sounds."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  particles:
+    enabled: true
+    slot: 14
+    material: FIREWORK_STAR
+    name: "&cParticles"
+    lore:
+      - "&7Allow optional plugin particles."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  scoreboard:
+    enabled: true
+    slot: 15
+    material: PAINTING
+    name: "&6Scoreboard"
+    lore:
+      - "&7Show or hide supported scoreboards."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"
+
+  actionbar:
+    enabled: true
+    slot: 16
+    material: NAME_TAG
+    name: "&bAction Bar"
+    lore:
+      - "&7Allow optional action-bar messages."
+      - ""
+      - "&7Status: {status}"
+      - "&eClick to toggle"

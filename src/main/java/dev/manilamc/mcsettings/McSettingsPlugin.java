@@ -16,6 +16,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -162,6 +164,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
             setSetting(player.getUniqueId(), key, !current);
             if (key.equalsIgnoreCase("player_visibility")) {
                 applyVisibility(player);
+            } else if (key.equalsIgnoreCase("nightvision")) {
+                applyNightVision(player);
             }
             openSettings(player);
             String displayName = color(section.getString("name", key));
@@ -183,7 +187,26 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTask(this, () -> applyVisibility(event.getPlayer()));
+        Bukkit.getScheduler().runTask(this, () -> {
+            applyVisibility(event.getPlayer());
+            applyNightVision(event.getPlayer());
+        });
+    }
+
+    private void applyNightVision(Player player) {
+        if (getSetting(player.getUniqueId(), "nightvision", false)) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION,
+                    Integer.MAX_VALUE, 0, true, false, false));
+        } else {
+            player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+        }
+    }
+
+    /** Allows companion plugins to check a player's saved McSettings preference. */
+    public boolean isSettingEnabled(Player player, String key) {
+        ConfigurationSection section = getConfig().getConfigurationSection("settings." + key);
+        boolean defaultValue = section == null || section.getBoolean("enabled", true);
+        return getSetting(player.getUniqueId(), key.toLowerCase(), defaultValue);
     }
 
     private void applyVisibility(Player viewer) {

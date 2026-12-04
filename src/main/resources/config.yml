@@ -1,4 +1,9 @@
-# McSettings - DonutSMP-style chest GUI
+# McSettings - Java native dialog with chest-GUI fallback
+native-dialog:
+  enabled: true
+  # Bedrock players and servers without the Paper Dialog API use the chest GUI.
+  bedrock-fallback: true
+
 gui:
   title: "&8Settings"
   rows: 3

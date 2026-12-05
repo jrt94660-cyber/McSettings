@@ -1,5 +1,5 @@
 name: McSettings
-version: 1.0.0
+version: 1.1.0
 main: dev.manilamc.mcsettings.McSettingsPlugin
 api-version: '1.21'
 author: jrt94660-cyber

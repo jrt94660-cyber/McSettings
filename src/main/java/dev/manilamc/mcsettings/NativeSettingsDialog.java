@@ -25,7 +25,8 @@ public final class NativeSettingsDialog {
                 commandButton(plugin, "Night Vision", "nv", false),
                 commandButton(plugin, "TP Auto", "tpauto", false),
                 commandButton(plugin, "TPA Toggle", "tpatoggle", false),
-                commandButton(plugin, "TPA Here Toggle", "tpaheretoggle", false)
+                commandButton(plugin, "TPA Here Toggle", "tpaheretoggle", false),
+                commandButton(plugin, "Mob Toggle", "mobtoggle", false)
         );
 
         ActionButton closeButton = ActionButton.builder(

@@ -6,7 +6,7 @@
 
     <groupId>dev.manilamc</groupId>
     <artifactId>McSettings</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <packaging>jar</packaging>
 
     <name>McSettings</name>
@@ -34,7 +34,7 @@
     </dependencies>
 
     <build>
-        <finalName>McSettings-1.1.0</finalName>
+        <finalName>McSettings-1.2.0</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

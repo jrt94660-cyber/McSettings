@@ -24,7 +24,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
             new SettingButton("Private Messages", "msgtoggle", Material.BOOK, 10),
             new SettingButton("Public Chat", "chattoggle", Material.WRITABLE_BOOK, 12),
             new SettingButton("Notifications", "cf toggle", Material.BELL, 14),
-            new SettingButton("Night Vision", "nv", Material.FERMENTED_SPIDER_EYE, 16)
+            new SettingButton("Night Vision", "nv", Material.FERMENTED_SPIDER_EYE, 16),
+            new SettingButton("TP Auto", "tpauto", Material.ENDER_PEARL, 22)
     );
 
     @Override

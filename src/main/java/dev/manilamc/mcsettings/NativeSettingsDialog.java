@@ -23,7 +23,9 @@ public final class NativeSettingsDialog {
                 commandButton(plugin, "Public Chat", "chattoggle", true),
                 commandButton(plugin, "Coinflip Notifications", "cf toggle", true),
                 commandButton(plugin, "Night Vision", "nv", false),
-                commandButton(plugin, "TP Auto", "tpauto", false)
+                commandButton(plugin, "TP Auto", "tpauto", false),
+                commandButton(plugin, "TPA Toggle", "tpatoggle", false),
+                commandButton(plugin, "TPA Here Toggle", "tpaheretoggle", false)
         );
 
         ActionButton closeButton = ActionButton.builder(

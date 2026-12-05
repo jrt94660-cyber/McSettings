@@ -21,11 +21,11 @@ import java.util.List;
 
 public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener, CommandExecutor {
     private static final List<SettingButton> BUTTONS = List.of(
-            new SettingButton("Private Messages", "msgtoggle", Material.BOOK, 10),
-            new SettingButton("Public Chat", "chattoggle", Material.WRITABLE_BOOK, 12),
-            new SettingButton("Notifications", "cf toggle", Material.BELL, 14),
-            new SettingButton("Night Vision", "nv", Material.FERMENTED_SPIDER_EYE, 16),
-            new SettingButton("TP Auto", "tpauto", Material.ENDER_PEARL, 22)
+            new SettingButton("Private Messages", "msgtoggle", "private-messages", 10, true),
+            new SettingButton("Public Chat", "chattoggle", "public-chat", 12, true),
+            new SettingButton("Coinflip Notifications", "cf toggle", "coinflip-notifications", 14, true),
+            new SettingButton("Night Vision", "nv", "night-vision", 16, false),
+            new SettingButton("TP Auto", "tpauto", "tp-auto", 22, false)
     );
 
     @Override
@@ -97,9 +97,9 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         }
     }
 
-    public void executeSettingCommand(Player player, String command) {
+    public boolean executeSettingCommand(Player player, String command) {
         if (player == null || !player.isOnline()) {
-            return;
+            return false;
         }
         player.closeInventory();
         player.closeDialog();
@@ -108,6 +108,12 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
             player.sendMessage(color(getConfig().getString("messages.command-unavailable",
                     "&cThat setting command is unavailable.")));
         }
+        return dispatched;
+    }
+
+    private boolean isSettingEnabled(Player player, SettingButton button) {
+        return getConfig().getBoolean("player-states." + player.getUniqueId() + "." + button.stateKey(),
+                button.defaultEnabled());
     }
 
     private void openChestSettings(Player player) {
@@ -135,11 +141,15 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
 
         for (SettingButton button : BUTTONS) {
             if (button.slot() < inventory.getSize()) {
-                ItemStack item = new ItemStack(button.material());
+                boolean enabled = isSettingEnabled(player, button);
+                ItemStack item = new ItemStack(enabled ? Material.LIME_CANDLE : Material.RED_CANDLE);
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
-                    meta.setDisplayName(color("&f" + button.label()));
-                    meta.setLore(List.of(color("&7Click to run /" + button.command())));
+                    meta.setDisplayName(color((enabled ? "&a" : "&c") + button.label()));
+                    meta.setLore(List.of(
+                            color("&7Status: " + (enabled ? "&aON" : "&cOFF")),
+                            color("&8Click to toggle")
+                    ));
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(button.slot(), item);
@@ -161,7 +171,11 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         }
         for (SettingButton button : BUTTONS) {
             if (event.getRawSlot() == button.slot()) {
-                executeSettingCommand(player, button.command());
+                if (executeSettingCommand(player, button.command())) {
+                    String path = "player-states." + player.getUniqueId() + "." + button.stateKey();
+                    getConfig().set(path, !isSettingEnabled(player, button));
+                    saveConfig();
+                }
                 return;
             }
         }
@@ -178,7 +192,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         return ChatColor.translateAlternateColorCodes('&', text == null ? "" : text);
     }
 
-    private record SettingButton(String label, String command, Material material, int slot) {
+    private record SettingButton(String label, String command, String stateKey, int slot,
+                                 boolean defaultEnabled) {
     }
 
     private static final class SettingsHolder implements InventoryHolder {

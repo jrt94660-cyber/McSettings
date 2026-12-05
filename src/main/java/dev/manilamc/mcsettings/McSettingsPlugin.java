@@ -106,12 +106,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         }
         player.closeInventory();
         player.closeDialog();
-        boolean dispatched = player.performCommand(command);
-        if (!dispatched) {
-            player.sendMessage(color(getConfig().getString("messages.command-unavailable",
-                    "&cThat setting command is unavailable.")));
-        }
-        return dispatched;
+        // Let the target plugin handle all toggle feedback. McSettings only dispatches the command.
+        return player.performCommand(command);
     }
 
     private boolean isSettingEnabled(Player player, SettingButton button) {

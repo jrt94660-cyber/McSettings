@@ -25,7 +25,9 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
             new SettingButton("Public Chat", "chattoggle", "public-chat", 12, true),
             new SettingButton("Coinflip Notifications", "cf toggle", "coinflip-notifications", 14, true),
             new SettingButton("Night Vision", "nv", "night-vision", 16, false),
-            new SettingButton("TP Auto", "tpauto", "tp-auto", 22, false)
+            new SettingButton("TP Auto", "tpauto", "tp-auto", 22, false),
+            new SettingButton("TPA Toggle", "tpatoggle", "tpa-toggle", 20, false),
+            new SettingButton("TPA Here Toggle", "tpaheretoggle", "tpa-here-toggle", 24, false)
     );
 
     @Override

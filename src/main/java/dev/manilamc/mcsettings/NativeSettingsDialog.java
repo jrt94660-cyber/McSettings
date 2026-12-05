@@ -8,7 +8,6 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import net.kyori.adventure.text.event.ClickCallback;
 
 import java.util.List;
@@ -22,7 +21,8 @@ public final class NativeSettingsDialog {
                 commandButton(plugin, "Private Messages", "msgtoggle"),
                 commandButton(plugin, "Public Chat", "chattoggle"),
                 commandButton(plugin, "Notifications", "cf toggle"),
-                commandButton(plugin, "Night Vision", "nv")
+                commandButton(plugin, "Night Vision", "nv"),
+                commandButton(plugin, "TP Auto", "tpauto")
         );
 
         ActionButton closeButton = ActionButton.builder(Component.text("Close"))

@@ -110,9 +110,23 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         return player.performCommand(command);
     }
 
-    private boolean isSettingEnabled(Player player, SettingButton button) {
-        return getConfig().getBoolean("player-states." + player.getUniqueId() + "." + button.stateKey(),
-                button.defaultEnabled());
+    public boolean isSettingEnabled(Player player, String stateKey, boolean defaultEnabled) {
+        return getConfig().getBoolean("player-states." + player.getUniqueId() + "." + stateKey,
+                defaultEnabled);
+    }
+
+    public void toggleSettingState(Player player, String stateKey, boolean defaultEnabled) {
+        String path = "player-states." + player.getUniqueId() + "." + stateKey;
+        getConfig().set(path, !isSettingEnabled(player, stateKey, defaultEnabled));
+        saveConfig();
+    }
+
+    public void reopenSettings(Player player) {
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (player.isOnline()) {
+                openSettings(player);
+            }
+        });
     }
 
     private void openChestSettings(Player player) {
@@ -140,7 +154,7 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
 
         for (SettingButton button : BUTTONS) {
             if (button.slot() < inventory.getSize()) {
-                boolean enabled = isSettingEnabled(player, button);
+                boolean enabled = isSettingEnabled(player, button.stateKey(), button.defaultEnabled());
                 ItemStack item = new ItemStack(enabled ? Material.LIME_CANDLE : Material.RED_CANDLE);
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
@@ -171,9 +185,8 @@ public final class McSettingsPlugin extends org.bukkit.plugin.java.JavaPlugin im
         for (SettingButton button : BUTTONS) {
             if (event.getRawSlot() == button.slot()) {
                 if (executeSettingCommand(player, button.command())) {
-                    String path = "player-states." + player.getUniqueId() + "." + button.stateKey();
-                    getConfig().set(path, !isSettingEnabled(player, button));
-                    saveConfig();
+                    toggleSettingState(player, button.stateKey(), button.defaultEnabled());
+                    reopenSettings(player);
                 }
                 return;
             }

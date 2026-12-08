@@ -19,14 +19,14 @@ public final class NativeSettingsDialog {
 
     public static void open(McSettingsPlugin plugin, Player player) {
         List<ActionButton> buttons = List.of(
-                commandButton(plugin, "Private Messages", "msgtoggle", true),
-                commandButton(plugin, "Public Chat", "chattoggle", true),
-                commandButton(plugin, "Coinflip Notifications", "cf toggle", true),
-                commandButton(plugin, "Night Vision", "nv", false),
-                commandButton(plugin, "TP Auto", "tpauto", false),
-                commandButton(plugin, "TPA Toggle", "tpatoggle", false),
-                commandButton(plugin, "TPA Here Toggle", "tpaheretoggle", false),
-                commandButton(plugin, "Mob Toggle", "mobtoggle", false)
+                commandButton(plugin, player, "Private Messages", "msgtoggle", "private-messages", true),
+                commandButton(plugin, player, "Public Chat", "chattoggle", "public-chat", true),
+                commandButton(plugin, player, "Coinflip Notifications", "cf toggle", "coinflip-notifications", true),
+                commandButton(plugin, player, "Night Vision", "nv", "night-vision", false),
+                commandButton(plugin, player, "TP Auto", "tpauto", "tp-auto", false),
+                commandButton(plugin, player, "TPA Toggle", "tpatoggle", "tpa-toggle", false),
+                commandButton(plugin, player, "TPA Here Toggle", "tpaheretoggle", "tpa-here-toggle", false),
+                commandButton(plugin, player, "Mob Toggle", "mobtoggle", "mob-toggle", false)
         );
 
         ActionButton closeButton = ActionButton.builder(
@@ -47,15 +47,19 @@ public final class NativeSettingsDialog {
         player.showDialog(dialog);
     }
 
-    private static ActionButton commandButton(McSettingsPlugin plugin, String label,
-                                              String command, boolean enabledByDefault) {
-        NamedTextColor color = enabledByDefault ? NamedTextColor.GREEN : NamedTextColor.RED;
+    private static ActionButton commandButton(McSettingsPlugin plugin, Player player, String label,
+                                              String command, String stateKey, boolean enabledByDefault) {
+        boolean enabled = plugin.isSettingEnabled(player, stateKey, enabledByDefault);
+        NamedTextColor color = enabled ? NamedTextColor.GREEN : NamedTextColor.RED;
         Component buttonLabel = Component.text(label, color);
         return ActionButton.builder(buttonLabel)
                 .width(250)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player target && target.isOnline()) {
-                        plugin.executeSettingCommand(target, command);
+                        if (plugin.executeSettingCommand(target, command)) {
+                            plugin.toggleSettingState(target, stateKey, enabledByDefault);
+                            plugin.reopenSettings(target);
+                        }
                     }
                 }, ClickCallback.Options.builder().uses(1).build()))
                 .build();
